@@ -45,7 +45,6 @@
 
 - Copy in `src/i18n.tsx` (hero, step 3, benefits, preview) promises scan alerts.
 - Sign-in is by email only; the design called for email or username.
-- `ProtectedRoute` in `src/App.tsx` checks only the access token: once expired, it redirects to `/entrar` even with a valid refresh token (seen in the code, not tested).
 - The dashboard does not show lost pets (no badge and no banner).
 - The lost pets list does not show the reward the API returns.
 - The public page does not show age or size (the API does not return them).
