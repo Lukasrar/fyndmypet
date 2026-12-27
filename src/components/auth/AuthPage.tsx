@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { HTMLInputTypeAttribute } from "react";
 import axios from "axios";
 import { useMutation } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import type { FormikProps } from "formik";
 import * as Yup from "yup";
-import { Check, PawPrint, Upload, UserRound } from "lucide-react";
+import { Check, PawPrint } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useI18n, type TranslationKey } from "../../i18n";
 import { setAccessToken, setRefreshToken } from "../../lib/api";
@@ -27,10 +27,9 @@ interface AuthValues {
   password: string;
   confirmPassword: string;
   loginEmail: string;
-  photo: File | null;
 }
 
-type TextFieldName = Exclude<keyof AuthValues, "photo">;
+type TextFieldName = keyof AuthValues;
 type DuplicateField = "username" | "email";
 type FieldErrors = Partial<Record<DuplicateField, string>>;
 type Translate = (key: TranslationKey) => string;
@@ -117,14 +116,6 @@ function getRegisterSchema(t: Translate) {
     confirmPassword: Yup.string()
       .oneOf([Yup.ref("password")], t("authPasswordMismatch"))
       .required(required),
-    photo: Yup.mixed<File>()
-      .nullable()
-      .test(
-        "photo-format",
-        t("authInvalidPhoto"),
-        (file) => !file || ["image/jpeg", "image/png", "image/webp"].includes(file.type),
-      )
-      .test("photo-size", t("authPhotoTooLarge"), (file) => !file || file.size <= 5 * 1024 * 1024),
   });
 }
 
@@ -196,8 +187,6 @@ export function AuthPage() {
     "passwordChanged" in location.state &&
     location.state.passwordChanged === true;
   const [formError, setFormError] = useState("");
-  const [photoPreview, setPhotoPreview] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const validationSchema = useMemo(
     () => (mode === "register" ? getRegisterSchema(t) : getLoginSchema(t)),
     [mode, t],
@@ -218,7 +207,6 @@ export function AuthPage() {
       password: "",
       confirmPassword: "",
       loginEmail: "",
-      photo: null,
     },
     validationSchema,
     onSubmit: async (values, helpers) => {
@@ -263,17 +251,6 @@ export function AuthPage() {
     },
   });
 
-  useEffect(() => {
-    const photo = formik.values.photo;
-    if (!photo) {
-      setPhotoPreview("");
-      return;
-    }
-    const url = URL.createObjectURL(photo);
-    setPhotoPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [formik.values.photo]);
-
   function changeMode(nextMode: AuthMode) {
     setSearchParams(nextMode === "register" ? { modo: "cadastro" } : {});
     setFormError("");
@@ -281,12 +258,6 @@ export function AuthPage() {
     formik.setTouched({});
   }
 
-  function setPhoto(file: File | null) {
-    void formik.setFieldTouched("photo", true, false);
-    void formik.setFieldValue("photo", file);
-  }
-
-  const photoError = formik.touched.photo ? formik.errors.photo : undefined;
   const isSubmitting = formik.isSubmitting || authMutation.isPending;
 
   return (
@@ -398,50 +369,6 @@ export function AuthPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <TextField autoComplete="new-password" formik={formik} label={t("authPassword")} name="password" required type="password" />
                     <TextField autoComplete="new-password" formik={formik} label={t("authConfirmPassword")} name="confirmPassword" required type="password" />
-                  </div>
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-3">
-                      <span className="text-sm font-medium text-ink">{t("authPhoto")}</span>
-                      <button
-                        className="text-xs font-semibold text-primary hover:text-primary-hover"
-                        onClick={() => {
-                          setPhoto(null);
-                          if (fileInputRef.current) fileInputRef.current.value = "";
-                        }}
-                        type="button"
-                      >
-                        {t("authSkip")}
-                      </button>
-                    </div>
-                    <div className="flex items-center gap-3 rounded-control border border-dashed border-border-strong bg-white p-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-canvas text-muted">
-                        {photoPreview ? (
-                          <img alt="" className="h-full w-full object-cover" src={photoPreview} />
-                        ) : (
-                          <UserRound aria-hidden size={21} />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <label
-                          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control border border-border-strong bg-white px-3 text-xs font-semibold text-ink hover:bg-canvas"
-                          htmlFor="photo"
-                        >
-                          <Upload aria-hidden size={14} />
-                          {t("authUpload")}
-                        </label>
-                        <input
-                          accept="image/jpeg,image/png,image/webp"
-                          className="sr-only"
-                          id="photo"
-                          onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
-                          ref={fileInputRef}
-                          type="file"
-                        />
-                        <p className="mb-0 mt-1 text-[11px] text-muted">{t("authPhotoHint")}</p>
-                        <p className="mb-0 mt-1 text-[11px] text-muted">{t("authPhotoNotSupported")}</p>
-                      </div>
-                    </div>
-                    {photoError && <p className="mb-0 mt-1 text-xs text-danger">{photoError}</p>}
                   </div>
                 </>
               ) : (

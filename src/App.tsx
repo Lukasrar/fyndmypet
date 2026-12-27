@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AppHeader } from "./components/layout/AppHeader";
 import { PublicHeader } from "./components/layout/PublicHeader";
 import { EmptyState, LoadingState } from "./components/shared/FeedbackStates";
+import { AdoptionPage } from "./components/pets/AdoptionPage";
 import { AuthPage } from "./components/auth/AuthPage";
 import { PasswordRecoveryPage } from "./components/auth/PasswordRecoveryPage";
 import { PetsDashboard } from "./components/pets/PetsDashboard";
@@ -79,7 +80,7 @@ export default function App() {
     location.pathname === "/meus-pets" ||
     location.pathname === "/perfil" ||
     location.pathname.startsWith("/pets/") ||
-    (location.pathname === "/perdidos" && isLoggedIn);
+    ((location.pathname === "/perdidos" || location.pathname === "/adocao") && isLoggedIn);
   const isPublicPetRoute = location.pathname.startsWith("/p/");
 
   if (location.pathname === "/entrar") {
@@ -139,6 +140,7 @@ export default function App() {
           path="/pets/:id"
         />
         <Route element={<LostPetsPage />} path="/perdidos" />
+        <Route element={<AdoptionPage />} path="/adocao" />
         <Route element={<PublicPetPage />} path="/p/:code" />
         {Object.keys(routeContent).map((path) => (
           <Route

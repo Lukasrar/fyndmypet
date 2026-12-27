@@ -41,6 +41,14 @@ export function AppHeader() {
             >
               {t("lostPets")}
             </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `text-sm hover:text-primary ${isActive ? "font-semibold text-primary" : "font-medium text-muted"}`
+              }
+              to="/adocao"
+            >
+              {t("adoption")}
+            </NavLink>
           </nav>
         </div>
         <div className="hidden items-center gap-3 md:flex">
@@ -112,6 +120,15 @@ export function AppHeader() {
             to="/perdidos"
           >
             {t("lostPets")}
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              `rounded-control px-3 py-3 text-sm ${isActive ? "font-semibold text-primary" : "font-medium text-ink"}`
+            }
+            onClick={() => setMenuOpen(false)}
+            to="/adocao"
+          >
+            {t("adoption")}
           </NavLink>
           <Link className="rounded-control px-3 py-3 text-sm font-medium text-ink" onClick={() => setMenuOpen(false)} to="/perfil">
             {t("profile")}
