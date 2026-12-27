@@ -14,7 +14,7 @@ import { LostPetsPage } from "./components/pets/LostPetsPage";
 import { PublicPetPage } from "./components/pets/PublicPetPage";
 import { ProfilePage } from "./components/profile/ProfilePage";
 import { useI18n, type TranslationKey } from "./i18n";
-import { getAccessToken, getRefreshToken } from "./lib/api";
+import { hasSession } from "./lib/api";
 
 const PetDetailsPage = lazy(() =>
   import("./components/pets/PetDetailsPage").then(({ PetDetailsPage }) => ({
@@ -70,12 +70,12 @@ function RoutePlaceholder() {
 }
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
-  return getAccessToken() ? children : <Navigate replace to="/entrar" />;
+  return hasSession() ? children : <Navigate replace to="/entrar" />;
 }
 
 export default function App() {
   const location = useLocation();
-  const isLoggedIn = Boolean(getAccessToken() || getRefreshToken());
+  const isLoggedIn = hasSession();
   const isAppRoute =
     location.pathname === "/meus-pets" ||
     location.pathname === "/perfil" ||
@@ -84,7 +84,7 @@ export default function App() {
   const isPublicPetRoute = location.pathname.startsWith("/p/");
 
   if (location.pathname === "/entrar") {
-    return getAccessToken() ? (
+    return isLoggedIn ? (
       <Navigate replace to="/meus-pets" />
     ) : (
       <AuthPage />

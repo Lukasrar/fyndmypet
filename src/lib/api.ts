@@ -46,6 +46,11 @@ export function clearSession() {
   setRefreshToken(null);
 }
 
+// An expired access token still counts: the interceptor renews it on the next 401.
+export function hasSession() {
+  return Boolean(getAccessToken() || getRefreshToken());
+}
+
 export function getAccessToken() {
   const token = window.localStorage.getItem(TOKEN_STORAGE_KEY);
   if (!token) return null;
@@ -112,10 +117,13 @@ apiClient.interceptors.response.use(
       error.config._retry = true;
       error.config.headers.set("Authorization", `Bearer ${accessToken}`);
       return apiClient(error.config);
-    } catch {
-      clearSession();
-      if (window.location.pathname !== "/entrar") {
-        window.location.assign("/entrar");
+    } catch (refreshError) {
+      // Only a rejected refresh token ends the session, not a network or server failure.
+      if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
+        clearSession();
+        if (window.location.pathname !== "/entrar") {
+          window.location.assign("/entrar");
+        }
       }
       return Promise.reject(error);
     }
