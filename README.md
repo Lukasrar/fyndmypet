@@ -1,8 +1,8 @@
 # fyndmypet frontend
 
-Frontend do fyndmypet, construído com React, TypeScript, Vite e Tailwind CSS.
+Frontend of fyndmypet, built with React, TypeScript, Vite and Tailwind CSS.
 
-## Desenvolvimento
+## Development
 
 ```sh
 npm install
@@ -10,27 +10,27 @@ cp .env.example .env
 npm run dev
 ```
 
-Configure `VITE_API_BASE_URL` no `.env` para apontar ao backend. O cliente HTTP
-fica em `src/lib/api.ts` e as chamadas de pets em `src/lib/pets.ts`.
+Set `VITE_API_BASE_URL` in `.env` to point to the backend. The HTTP client is in
+`src/lib/api.ts` and the pet calls are in `src/lib/pets.ts`.
 
-## Funcionalidades
+## Features
 
-- Cadastro, login e recuperação de senha.
-- Cadastro de pets com foto, edição e arquivamento.
-- QR code por pet, que pode ser revogado e gerado de novo.
-- Página pública do QR code, com contato por WhatsApp e localização opcional.
-- Marcar e desmarcar pet como perdido, e lista pública de pets perdidos.
-- Histórico de leituras do QR code, com mapa.
+- Sign-up, sign-in and password recovery.
+- Pet registration with photo, editing and archiving.
+- One QR code per pet, which can be revoked and generated again.
+- Public QR code page, with WhatsApp contact and optional location.
+- Mark and unmark a pet as lost, and a public list of lost pets.
+- QR code scan history, with a map.
 
-A página de adoção ainda é só um aviso, sem funcionalidade.
+The adoption page is only a notice for now, with no functionality.
 
-## Idiomas
+## Languages
 
-A interface oferece português e inglês. O idioma inicial segue o idioma do
-navegador: português quando ele estiver configurado em português e inglês nos
-demais casos. Use o seletor no cabeçalho para trocar o idioma durante a sessão.
-Adicione novas mensagens aos catálogos em `src/i18n.tsx` e acesse-as com
-`useI18n`; mantenha atributos e rótulos de acessibilidade em inglês.
+The interface is available in Portuguese and English. The initial language follows
+the browser: Portuguese when it is set to Portuguese, and English otherwise. Use
+the selector in the header to change the language during the session. Add new
+messages to the catalogs in `src/i18n.tsx` and read them with `useI18n`; keep
+accessibility attributes and labels in English.
 
 ## Build
 
