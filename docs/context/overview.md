@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Help find lost pets, as a free project for NGOs, shelters and people who help. It is not a startup pitch. It is also Lukas's backend learning project: learning matters as much as the product.
+Help find lost pets, as a free project for NGOs, shelters and people who help. It is not a startup pitch.
 
 The name is fyndmypet. "Beleza" was the working name, now dropped; a rename to cover adoption was considered and rejected. The repositories and the backend package use the spelling `findmypet`.
 

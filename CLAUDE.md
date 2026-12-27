@@ -10,7 +10,6 @@ A free, non-profit app to help find lost pets: the owner registers the pet and p
 ## How to work with Lukas
 
 - A direct request gets a direct, short answer. When he is tired or confused: one thing at a time, no new code.
-- The frontend is implemented by an agent, from task cards. A documentation or planning session does not implement frontend work on its own.
 - Design: one screen at a time, desktop and mobile, with approval before moving on. Nothing that looks "AI-made" or like a form with a photo.
 - In external portals (e.g. Azure): give the exact next click, one screen at a time.
 - Talk to him in informal, direct Portuguese.
