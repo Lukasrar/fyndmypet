@@ -14,7 +14,7 @@
 
 - Auth: `POST /auth/signup` (returns the user, no token), `signin`, `refresh`, `forgot-password` (204; generic 401; 5 attempts per 15 min per IP); `GET /auth/whoami`.
 - Profile: `GET` and `PATCH /users/my-data`; `PATCH /users/my-data/password` (204).
-- Pets (protected): `GET /pets?archived=true`, `POST /pets` (422 at the limit of 10), `GET`, `PATCH`, `DELETE /pets/:id` (archives), `POST /pets/:id/photo` (`photo` field, JPEG or PNG, 5 MB, resized to at most 1024 px), `POST /pets/:id/qr/revoke`, `POST /pets/:id/mark-lost` and `unmark-lost`, `GET /pets/:id/scans` (latest 50).
+- Pets (protected): `GET /pets?archived=true`, `POST /pets` (multipart with the data and a required `photo`, moderated before saving; 422 at the limit of 10), `GET`, `PATCH`, `DELETE /pets/:id` (archives), `POST /pets/:id/photo` (`photo` field, JPEG or PNG, 5 MB, resized to at most 1024 px), `POST /pets/:id/qr/revoke`, `POST /pets/:id/mark-lost` and `unmark-lost`, `GET /pets/:id/scans` (latest 50).
 - Public: `GET /photos/:photoId`, `GET /public/pets/:code`, `POST /public/pets/:code/qr-scan` (204; an empty body still registers), `GET /public/lost-pets`.
 
 ## Data
@@ -26,14 +26,14 @@
 ## Flows
 
 1. Sign-up: `signup` followed by an automatic `signin` (`src/lib/auth.ts`).
-2. Pet: saves the data, then uploads the photo; if the photo fails, saving again only retries the upload (`src/components/pets/PetFormPage.tsx`).
+2. Pet: creation is one multipart request; editing saves the data, then uploads the new photo, and saving again retries it if it fails (`src/components/pets/PetFormPage.tsx`).
 3. QR code: generated in the browser from the `publicToken` (`src/components/pets/PetDetailsPage.tsx`).
 4. Scan: the public page asks for location and registers the scan, with or without it (`src/components/pets/PublicPetPage.tsx`).
 
 ## Decisions
 
 - Flat `/pets` routes with the owner taken from the JWT: avoids IDOR.
-- Photo on a separate route: simpler to build and to retry on error.
+- Creation sends data and photo together, so a rejected photo leaves no pet behind; replacing a photo keeps its own route.
 - `lostSince` and `archivedAt` as the single source of truth: no status to get out of sync.
 - Scan separate from the `GET`: location permission comes later and link previews do not create false scans.
 - Public responses built field by field, so a new field does not leak.
@@ -46,13 +46,11 @@
 - `src/components/auth/AuthPage.tsx` still has an optional owner photo field, which is never sent.
 - Copy in `src/i18n.tsx` (hero, step 3, benefits, preview) promises scan alerts.
 - Sign-in is by email only; the design called for email or username.
-- The frontend accepts WebP; the backend rejects it.
 - `ProtectedRoute` in `src/App.tsx` checks only the access token: once expired, it redirects to `/entrar` even with a valid refresh token (seen in the code, not tested).
 - The dashboard does not show lost pets (no badge and no banner).
 - The lost pets list does not show the reward the API returns.
 - The public page does not show age or size (the API does not return them).
 - After registering a pet, the frontend goes back to the list instead of showing the QR code.
-- The photo is optional in frontend and backend; the design requires it.
 - `PATCH /users/my-data` with a duplicate email never reaches the 409 handling (missing `await`).
 - Backend TODOs: normalize ZIP code, email and username; validate latitude and longitude ranges; compress the photo.
 - `README.md` and `src/types/api.ts` are outdated. Follow `src/lib/`.

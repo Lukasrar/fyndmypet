@@ -19,7 +19,7 @@ import { Button } from "../ui/button";
 import { ErrorState, LoadingState } from "../shared/FeedbackStates";
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_PHOTO_TYPES = ["image/jpeg", "image/png"];
 
 interface PetFormValues {
   name: string;
@@ -63,6 +63,21 @@ function getApiError(error: unknown, fallback: string) {
       : fallback;
   }
   return error instanceof Error ? error.message : fallback;
+}
+
+const PHOTO_API_ERRORS = {
+  "Pet photo is required": "petPhotoRequired",
+  "Image must contain a pet": "petPhotoNoAnimal",
+  "Image contains NSFW content": "petPhotoUnsafe",
+  "Invalid format. Use JPEG or PNG": "petPhotoInvalid",
+} as const;
+
+function getPhotoErrorKey(error: unknown) {
+  if (!axios.isAxiosError(error)) return undefined;
+  if (error.response?.status === 429) return "petPhotoRateLimit";
+  if (error.response?.status === 503) return "petPhotoCheckUnavailable";
+  const message: unknown = error.response?.data?.message;
+  return Object.entries(PHOTO_API_ERRORS).find(([apiMessage]) => apiMessage === message)?.[1];
 }
 
 function validatePhoto(file: File, messages: { type: string; size: string }) {
@@ -148,9 +163,8 @@ export function PetFormPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const mutation = useMutation({
     mutationFn: async ({ request, petId }: { request: PetWriteRequest; petId?: string }) => {
-      const savedPet = petId
-        ? await updatePet(petId, request)
-        : await createPet(request);
+      if (!petId) return createPet(request, photo!);
+      const savedPet = await updatePet(petId, request);
       setSavedPetId(savedPet.id);
       if (photo) await uploadPetPhoto(savedPet.id, photo);
       return savedPet;
@@ -160,7 +174,8 @@ export function PetFormPage() {
       navigate("/meus-pets");
     },
     onError: (error) => {
-      setFormError(getApiError(error, t("petSaveError")));
+      const photoErrorKey = getPhotoErrorKey(error);
+      setFormError(photoErrorKey ? t(photoErrorKey) : getApiError(error, t("petSaveError")));
     },
   });
 
@@ -228,6 +243,7 @@ export function PetFormPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: PetErrors = {};
+    if (!isEditing && !photo) nextErrors.photo = t("petPhotoRequired");
     if (!values.name.trim()) nextErrors.name = t("petNameRequired");
     else if (values.name.trim().length < 3 || values.name.trim().length > 50) {
       nextErrors.name = t("petNameLength");
@@ -255,7 +271,7 @@ export function PetFormPage() {
     setFormError("");
     mutation.mutate({
       request: toRequest(values),
-      petId: savedPetId ?? id,
+      petId: id,
     });
   };
 
@@ -294,7 +310,7 @@ export function PetFormPage() {
               </div>
             )}
             <input
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png"
               className="sr-only"
               id="pet-photo"
               onChange={handlePhotoChange}

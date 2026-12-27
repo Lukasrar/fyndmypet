@@ -139,8 +139,13 @@ export async function getPet(id: string): Promise<PetDetails> {
   return toPetListItem(data);
 }
 
-export async function createPet(request: PetWriteRequest): Promise<PetDetails> {
-  const { data } = await apiClient.post<BackendPetRecord>("/pets", request, {
+export async function createPet(request: PetWriteRequest, photo: File): Promise<PetDetails> {
+  const formData = new FormData();
+  Object.entries(request).forEach(([field, value]) => {
+    if (value !== undefined) formData.append(field, String(value));
+  });
+  formData.append("photo", photo);
+  const { data } = await apiClient.post<BackendPetRecord>("/pets", formData, {
     authenticated: true,
   });
   return toPetListItem(data);
