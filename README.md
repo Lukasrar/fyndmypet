@@ -10,12 +10,19 @@ cp .env.example .env
 npm run dev
 ```
 
-Configure `VITE_API_BASE_URL` no `.env` para apontar ao backend. As telas ainda
-em desenvolvimento usam placeholders; os tipos compartilhados e o cliente
-HTTP ficam em `src/types/api.ts` e `src/lib/api.ts`. A adaptação do contrato
-de pets, incluindo a consulta separada dos arquivados, fica em `src/lib/pets.ts`.
-A API atual não fornece estado de pet perdido, foto, QR code ou última
-localização; o dashboard não simula esses dados.
+Configure `VITE_API_BASE_URL` no `.env` para apontar ao backend. O cliente HTTP
+fica em `src/lib/api.ts` e as chamadas de pets em `src/lib/pets.ts`.
+
+## Funcionalidades
+
+- Cadastro, login e recuperação de senha.
+- Cadastro de pets com foto, edição e arquivamento.
+- QR code por pet, que pode ser revogado e gerado de novo.
+- Página pública do QR code, com contato por WhatsApp e localização opcional.
+- Marcar e desmarcar pet como perdido, e lista pública de pets perdidos.
+- Histórico de leituras do QR code, com mapa.
+
+A página de adoção ainda é só um aviso, sem funcionalidade.
 
 ## Idiomas
 
