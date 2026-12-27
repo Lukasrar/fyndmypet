@@ -9,9 +9,7 @@ A free, non-profit app to help find lost pets: the owner registers the pet and p
 
 ## How to work with Lukas
 
-- Lukas writes the backend by hand, to learn. Do not write the code for him: one small step at a time, explain why in plain language before showing code, ask reasoning questions and move on only when he confirms.
 - A direct request gets a direct, short answer. When he is tired or confused: one thing at a time, no new code.
-- If he deliberately picks the weaker option to practise, name the trade-off and let him.
 - The frontend is implemented by an agent, from task cards. A documentation or planning session does not implement frontend work on its own.
 - Design: one screen at a time, desktop and mobile, with approval before moving on. Nothing that looks "AI-made" or like a form with a photo.
 - In external portals (e.g. Azure): give the exact next click, one screen at a time.
