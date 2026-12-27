@@ -43,7 +43,6 @@
 
 ## Known gaps (code vs. decisions, 2026-12-27)
 
-- `src/components/auth/AuthPage.tsx` still has an optional owner photo field, which is never sent.
 - Copy in `src/i18n.tsx` (hero, step 3, benefits, preview) promises scan alerts.
 - Sign-in is by email only; the design called for email or username.
 - `ProtectedRoute` in `src/App.tsx` checks only the access token: once expired, it redirects to `/entrar` even with a valid refresh token (seen in the code, not tested).

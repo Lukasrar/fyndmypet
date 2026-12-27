@@ -21,6 +21,9 @@ export function PublicHeader() {
           <Link className="text-sm font-medium text-muted hover:text-ink" to="/perdidos">
             {t("lostPets")}
           </Link>
+          <Link className="text-sm font-medium text-muted hover:text-ink" to="/adocao">
+            {t("adoption")}
+          </Link>
           <LanguageSelector />
           <Link className="rounded-control px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas" to="/entrar">
             {t("signIn")}
@@ -50,6 +53,9 @@ export function PublicHeader() {
           </a>
           <Link className="rounded-control px-3 py-3 text-sm font-medium text-ink" onClick={() => setMenuOpen(false)} to="/perdidos">
             {t("lostPets")}
+          </Link>
+          <Link className="rounded-control px-3 py-3 text-sm font-medium text-ink" onClick={() => setMenuOpen(false)} to="/adocao">
+            {t("adoption")}
           </Link>
           <Link className="rounded-control px-3 py-3 text-sm font-medium text-ink" onClick={() => setMenuOpen(false)} to="/entrar">
             {t("signIn")}
